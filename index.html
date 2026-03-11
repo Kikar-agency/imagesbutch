@@ -27,7 +27,6 @@
     min-height: 100vh;
   }
 
-  /* HEADER */
   header {
     border-bottom: 1px solid var(--border);
     padding: 20px 32px;
@@ -52,7 +51,6 @@
     color: var(--muted);
   }
 
-  /* LAYOUT */
   .container {
     max-width: 1100px;
     margin: 0 auto;
@@ -63,7 +61,6 @@
     align-items: start;
   }
 
-  /* PANEL IZQUIERDO */
   .panel {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -134,7 +131,6 @@
   }
   .btn-small:hover { border-color: var(--accent); color: var(--accent); }
 
-  /* PRESETS */
   .presets {
     display: grid;
     grid-template-columns: 1fr 1fr;
@@ -157,14 +153,12 @@
   .preset-btn.active { border-color: var(--accent); background: rgba(200,240,96,0.08); color: var(--accent); }
   .preset-emoji { display: block; font-size: 16px; margin-bottom: 2px; }
 
-  /* DIVIDER */
   .divider {
     height: 1px;
     background: var(--border);
     margin: 4px 0;
   }
 
-  /* CONCURRENCIA */
   .concurrency-row {
     display: flex;
     align-items: center;
@@ -197,7 +191,6 @@
     font-size: 13px;
   }
 
-  /* BTN PRINCIPAL */
   .btn-run {
     width: 100%;
     background: var(--accent);
@@ -217,10 +210,8 @@
   .btn-run:active { transform: translateY(0); }
   .btn-run:disabled { opacity: 0.4; cursor: not-allowed; transform: none; }
 
-  /* PANEL DERECHO */
   .right-panel { display: flex; flex-direction: column; gap: 20px; }
 
-  /* DROP ZONE */
   .dropzone {
     background: var(--surface);
     border: 2px dashed var(--border);
@@ -260,7 +251,6 @@
     font-size: 12px;
   }
 
-  /* PROGRESS BAR */
   .progress-bar-wrap {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -292,7 +282,6 @@
   }
   .progress-status { margin-top: 10px; color: var(--muted); font-size: 11px; min-height: 18px; }
 
-  /* GRID RESULTADOS */
   .results-header {
     display: flex;
     align-items: center;
@@ -366,7 +355,6 @@
   .result-status.done { color: var(--success); }
   .result-status.error { color: var(--danger); }
 
-  /* PLACEHOLDER CARD */
   .placeholder-card {
     background: var(--surface);
     border: 1px dashed var(--border);
@@ -399,7 +387,6 @@
     100% { transform: translateX(100%); }
   }
 
-  /* EMPTY STATE */
   .empty-state {
     text-align: center;
     padding: 40px;
@@ -407,7 +394,6 @@
   }
   .empty-state .big { font-size: 32px; margin-bottom: 10px; }
 
-  /* TOAST */
   .toast {
     position: fixed;
     bottom: 24px; right: 24px;
@@ -420,13 +406,12 @@
     z-index: 1000;
     transform: translateY(100px);
     transition: transform 0.3s ease;
-    max-width: 300px;
+    max-width: 320px;
   }
   .toast.show { transform: translateY(0); }
   .toast.error { border-color: var(--danger); color: var(--danger); }
   .toast.success { border-color: var(--success); color: var(--success); }
 
-  /* LOG */
   .log-panel {
     background: var(--surface);
     border: 1px solid var(--border);
@@ -445,7 +430,7 @@
   }
   .log-body {
     padding: 12px 20px;
-    height: 120px;
+    height: 160px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
@@ -469,31 +454,29 @@
 
 <header>
   <div class="logo">batch<span>IA</span></div>
-  <div class="badge">Nano Banana · Gemini API</div>
+  <div class="badge">Gemini Image Batch</div>
 </header>
 
 <div class="container">
 
-  <!-- PANEL IZQUIERDO: CONFIGURACIÓN -->
   <div class="panel">
     <div class="panel-header">Configuración</div>
     <div class="panel-body">
 
-      <!-- API KEY -->
       <div>
-        <label>API Key (Nano Banana / Gemini)</label>
+        <label>API Key (Gemini)</label>
         <div class="api-row">
           <input type="password" id="apiKey" placeholder="AIzaSy..." />
           <button class="btn-small" onclick="toggleKey()">👁</button>
         </div>
         <div style="margin-top:6px; font-size:10px; color:var(--muted)">
-          Conseguí tu key gratis en <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--accent); text-decoration:none">aistudio.google.com</a>
+          Conseguí tu key en
+          <a href="https://aistudio.google.com/app/apikey" target="_blank" style="color:var(--accent); text-decoration:none">aistudio.google.com</a>
         </div>
       </div>
 
       <div class="divider"></div>
 
-      <!-- PRESETS DE FONDO -->
       <div>
         <label>Preset de escena</label>
         <div class="presets">
@@ -520,23 +503,20 @@
 
       <div class="divider"></div>
 
-      <!-- PROMPT CUSTOM -->
       <div>
         <label>Prompt personalizado</label>
-        <textarea id="promptInput" placeholder="Escribí tu prompt en inglés para mejores resultados. Ej: Replace background with a modern kitchen, white cabinets, marble countertop..."></textarea>
+        <textarea id="promptInput" placeholder="Escribí tu prompt en inglés para mejores resultados."></textarea>
       </div>
 
-      <!-- CONCURRENCIA -->
       <div>
         <label>Imágenes simultáneas</label>
         <div class="concurrency-row">
-          <input type="range" id="concurrency" min="1" max="5" value="2" oninput="document.getElementById('concurrencyVal').textContent=this.value" />
+          <input type="range" id="concurrency" min="1" max="3" value="2" oninput="document.getElementById('concurrencyVal').textContent=this.value" />
           <div class="concurrency-val" id="concurrencyVal">2</div>
         </div>
-        <div style="font-size:10px; color:var(--muted); margin-top:4px">Más = más rápido pero puede agotar cuota</div>
+        <div style="font-size:10px; color:var(--muted); margin-top:4px">Recomendado: 2 o 3</div>
       </div>
 
-      <!-- BTN PROCESAR -->
       <button class="btn-run" id="btnRun" onclick="startBatch()" disabled>
         ▶ Procesar imágenes
       </button>
@@ -544,21 +524,18 @@
     </div>
   </div>
 
-  <!-- PANEL DERECHO -->
   <div class="right-panel">
 
-    <!-- DROPZONE -->
     <div class="dropzone" id="dropzone">
       <input type="file" id="fileInput" accept="image/*" multiple onchange="handleFiles(this.files)" />
       <div class="drop-icon">🖼️</div>
       <div class="drop-title">Arrastrá tus imágenes acá</div>
-      <div class="drop-sub">JPG, PNG, WebP · Sin límite de archivos</div>
+      <div class="drop-sub">JPG, PNG, WebP</div>
       <div id="dropCount" style="display:none" class="drop-count">
         <span id="dropCountNum">0</span> imágenes cargadas
       </div>
     </div>
 
-    <!-- PROGRESS -->
     <div class="progress-bar-wrap" id="progressWrap">
       <div class="progress-top">
         <div class="progress-label">Progreso del lote</div>
@@ -570,7 +547,6 @@
       <div class="progress-status" id="progressStatus">Iniciando...</div>
     </div>
 
-    <!-- RESULTADOS -->
     <div>
       <div class="results-header">
         <div class="results-title">Resultados</div>
@@ -584,7 +560,6 @@
       </div>
     </div>
 
-    <!-- LOG -->
     <div class="log-panel" id="logPanel">
       <div class="log-header">Log</div>
       <div class="log-body" id="logBody"></div>
@@ -593,7 +568,6 @@
   </div>
 </div>
 
-<!-- TOAST -->
 <div class="toast" id="toast"></div>
 
 <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
@@ -601,7 +575,9 @@
 let files = [];
 let results = [];
 let isRunning = false;
+let globalCooldownUntil = 0;
 
+const MODEL_NAME = "gemini-2.5-flash-image";
 const presets = document.querySelectorAll('.preset-btn');
 
 function selectPreset(btn) {
@@ -610,7 +586,6 @@ function selectPreset(btn) {
   document.getElementById('promptInput').value = btn.dataset.prompt;
 }
 
-// Init: set first preset prompt
 document.getElementById('promptInput').value = document.querySelector('.preset-btn.active').dataset.prompt;
 
 function toggleKey() {
@@ -619,15 +594,14 @@ function toggleKey() {
 }
 
 function handleFiles(fileList) {
-  files = Array.from(fileList);
+  files = Array.from(fileList).filter(f => f.type.startsWith('image/'));
   const count = document.getElementById('dropCount');
-  count.style.display = 'flex';
+  count.style.display = files.length ? 'flex' : 'none';
   document.getElementById('dropCountNum').textContent = files.length;
   checkReady();
   log(`${files.length} imágenes cargadas`, 'info');
 }
 
-// Drag & drop
 const dz = document.getElementById('dropzone');
 dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag-over'); });
 dz.addEventListener('dragleave', () => dz.classList.remove('drag-over'));
@@ -643,6 +617,7 @@ function checkReady() {
   const hasPrompt = document.getElementById('promptInput').value.trim().length > 0;
   document.getElementById('btnRun').disabled = !(hasKey && hasFiles && hasPrompt) || isRunning;
 }
+
 document.getElementById('apiKey').addEventListener('input', checkReady);
 document.getElementById('promptInput').addEventListener('input', checkReady);
 
@@ -665,6 +640,27 @@ function showToast(msg, type = '') {
   setTimeout(() => t.classList.remove('show'), 3500);
 }
 
+function sleep(ms) {
+  return new Promise(res => setTimeout(res, ms));
+}
+
+function isRetryableStatus(status) {
+  return [429, 500, 502, 503, 504].includes(status);
+}
+
+function buildPrompt(userPrompt) {
+  return [
+    "Edit this product photo realistically.",
+    "Preserve the original product shape, proportions, dimensions, perspective, material, details, stitching, and texture.",
+    "Do not redesign or alter the product.",
+    "Keep the product centered, complete, and fully visible.",
+    "Maintain realistic contact shadows and lighting consistency.",
+    "Do not place any object in front of the product.",
+    "The result must look like high-end commercial product photography.",
+    userPrompt
+  ].join(" ");
+}
+
 async function fileToBase64(file) {
   return new Promise((res, rej) => {
     const r = new FileReader();
@@ -674,9 +670,24 @@ async function fileToBase64(file) {
   });
 }
 
-async function processImage(file, prompt, apiKey) {
+async function validateApiKey(apiKey) {
+  const resp = await fetch(`https://generativelanguage.googleapis.com/v1beta/models?key=${apiKey}`);
+  if (!resp.ok) {
+    throw new Error("API key inválida o sin acceso a Gemini");
+  }
+  return true;
+}
+
+async function processImage(file, prompt, apiKey, options = {}) {
+  const {
+    maxRetries = 3,
+    retryBaseMs = 1800,
+    model = MODEL_NAME
+  } = options;
+
   const b64 = await fileToBase64(file);
-  const mimeType = file.type || 'image/jpeg';
+  const mimeType = file.type || "image/jpeg";
+  const finalPrompt = buildPrompt(prompt);
 
   const body = {
     contents: [{
@@ -688,61 +699,114 @@ async function processImage(file, prompt, apiKey) {
           }
         },
         {
-          text: prompt
+          text: finalPrompt
         }
       ]
     }],
     generationConfig: {
-      responseModalities: ["IMAGE", "TEXT"]
+      responseModalities: ["IMAGE"]
     }
   };
 
-  const resp = await fetch(
-    `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.0-flash-preview-image-generation:generateContent?key=${apiKey}`,
-    {
-      method: 'POST',
-      headers: { 'Content-Type': 'application/json' },
-      body: JSON.stringify(body)
-    }
-  );
+  let lastError = null;
 
-  if (!resp.ok) {
-    const err = await resp.json().catch(() => ({}));
-    throw new Error(err?.error?.message || `HTTP ${resp.status}`);
+  for (let attempt = 0; attempt <= maxRetries; attempt++) {
+    try {
+      const now = Date.now();
+      if (now < globalCooldownUntil) {
+        await sleep(globalCooldownUntil - now);
+      }
+
+      const resp = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${apiKey}`,
+        {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify(body)
+        }
+      );
+
+      if (!resp.ok) {
+        const err = await resp.json().catch(() => ({}));
+        const message = err?.error?.message || `HTTP ${resp.status}`;
+
+        if (resp.status === 429) {
+          globalCooldownUntil = Date.now() + 12000;
+        }
+
+        if (isRetryableStatus(resp.status) && attempt < maxRetries) {
+          const waitMs = retryBaseMs * Math.pow(2, attempt);
+          throw Object.assign(new Error(message), {
+            retryable: true,
+            waitMs,
+            status: resp.status
+          });
+        }
+
+        throw Object.assign(new Error(message), {
+          retryable: false,
+          status: resp.status
+        });
+      }
+
+      const data = await resp.json();
+      const parts = data?.candidates?.[0]?.content?.parts || [];
+
+      for (const part of parts) {
+        if (part.inline_data?.mime_type?.startsWith('image/') && part.inline_data?.data) {
+          return {
+            base64: part.inline_data.data,
+            mimeType: part.inline_data.mime_type
+          };
+        }
+      }
+
+      throw new Error('La API respondió pero no devolvió imagen');
+    } catch (err) {
+      lastError = err;
+      if (err.retryable && attempt < maxRetries) {
+        log(`Reintento ${attempt + 1}/${maxRetries} para ${file.name} en ${Math.round(err.waitMs / 1000)}s`, 'info');
+        await sleep(err.waitMs);
+        continue;
+      }
+      break;
+    }
   }
 
-  const data = await resp.json();
-  
-  // Buscar la imagen en la respuesta
-  const parts = data?.candidates?.[0]?.content?.parts || [];
-  for (const part of parts) {
-    if (part.inline_data?.mime_type?.startsWith('image/')) {
-      return {
-        base64: part.inline_data.data,
-        mimeType: part.inline_data.mime_type
-      };
-    }
-  }
-  throw new Error('No se recibió imagen en la respuesta');
+  throw lastError || new Error('Error desconocido procesando imagen');
 }
 
 async function startBatch() {
   if (isRunning) return;
+
   const apiKey = document.getElementById('apiKey').value.trim();
   const prompt = document.getElementById('promptInput').value.trim();
-  const concurrency = parseInt(document.getElementById('concurrency').value);
+  const concurrency = Math.min(3, parseInt(document.getElementById('concurrency').value, 10) || 2);
+
+  if (!apiKey || !prompt || !files.length) return;
 
   isRunning = true;
   results = [];
+  globalCooldownUntil = 0;
   document.getElementById('btnRun').disabled = true;
   document.getElementById('emptyState').style.display = 'none';
   document.getElementById('btnDownloadAll').classList.remove('visible');
 
-  // Limpiar grid
   const grid = document.getElementById('resultsGrid');
   grid.innerHTML = '';
 
-  // Setup progress
+  try {
+    log('Validando API key...', 'info');
+    await validateApiKey(apiKey);
+    log('API key válida', 'ok');
+  } catch (e) {
+    showToast(e.message, 'error');
+    log(e.message, 'err');
+    isRunning = false;
+    checkReady();
+    return;
+  }
+
   const total = files.length;
   document.getElementById('progTotal').textContent = total;
   document.getElementById('progressWrap').classList.add('visible');
@@ -750,8 +814,6 @@ async function startBatch() {
 
   log(`Iniciando lote: ${total} imágenes, concurrencia: ${concurrency}`, 'info');
 
-  // Crear cards placeholder
-  const cards = {};
   files.forEach((f, i) => {
     const card = document.createElement('div');
     card.className = 'result-card';
@@ -759,42 +821,52 @@ async function startBatch() {
     card.innerHTML = `
       <div class="placeholder-card processing-card" id="thumb-${i}" style="aspect-ratio:1; display:flex; align-items:center; justify-content:center; font-size:24px; color: var(--border)">⟳</div>
       <div class="result-card-foot">
-        <span class="result-name">${f.name}</span>
+        <span class="result-name">${escapeHtml(f.name)}</span>
         <button class="result-dl" id="dl-${i}" onclick="downloadOne(${i})" disabled title="Descargar">↓</button>
       </div>
       <div class="result-status processing" id="status-${i}">⏳</div>
     `;
     grid.appendChild(card);
-    cards[i] = card;
   });
 
   let done = 0;
-  let queue = [...files.entries()];
+  const queue = [...files.entries()];
 
   async function worker() {
     while (queue.length > 0) {
-      const [i, file] = queue.shift();
+      const item = queue.shift();
+      if (!item) break;
+      const [i, file] = item;
+
       document.getElementById(`status-${i}`).textContent = '⚙️';
       document.getElementById(`status-${i}`).className = 'result-status processing';
       log(`Procesando: ${file.name}`, 'info');
-      
+
       try {
         const result = await processImage(file, prompt, apiKey);
         results[i] = { ...result, name: file.name, index: i };
 
-        // Mostrar imagen
         const thumb = document.getElementById(`thumb-${i}`);
-        thumb.innerHTML = `<img src="data:${result.mimeType};base64,${result.base64}" alt="${file.name}" />`;
+        thumb.innerHTML = `<img src="data:${result.mimeType};base64,${result.base64}" alt="${escapeHtml(file.name)}" />`;
         thumb.style = '';
+
         document.getElementById(`status-${i}`).textContent = '✓';
         document.getElementById(`status-${i}`).className = 'result-status done';
         document.getElementById(`dl-${i}`).disabled = false;
         log(`✓ ${file.name}`, 'ok');
-      } catch(e) {
+      } catch (e) {
         results[i] = null;
         document.getElementById(`status-${i}`).textContent = '✗';
         document.getElementById(`status-${i}`).className = 'result-status error';
-        log(`✗ ${file.name}: ${e.message}`, 'err');
+
+        const msg = String(e?.message || 'Error desconocido');
+        if (msg.includes('429')) {
+          log(`✗ ${file.name}: cuota agotada o demasiadas solicitudes`, 'err');
+        } else if (msg.includes('503') || msg.includes('500')) {
+          log(`✗ ${file.name}: servidor ocupado`, 'err');
+        } else {
+          log(`✗ ${file.name}: ${msg}`, 'err');
+        }
       }
 
       done++;
@@ -802,7 +874,6 @@ async function startBatch() {
     }
   }
 
-  // Lanzar workers en paralelo
   const workers = Array.from({ length: Math.min(concurrency, total) }, () => worker());
   await Promise.all(workers);
 
@@ -810,7 +881,9 @@ async function startBatch() {
   log(`Lote completo: ${success}/${total} procesadas`, success === total ? 'ok' : 'info');
   showToast(`✓ ${success}/${total} imágenes procesadas`, success === total ? 'success' : '');
 
-  if (success > 0) document.getElementById('btnDownloadAll').classList.add('visible');
+  if (success > 0) {
+    document.getElementById('btnDownloadAll').classList.add('visible');
+  }
 
   isRunning = false;
   checkReady();
@@ -828,7 +901,7 @@ function downloadOne(i) {
   const r = results[i];
   if (!r) return;
   const a = document.createElement('a');
-  const ext = r.mimeType.split('/')[1] || 'jpg';
+  const ext = (r.mimeType.split('/')[1] || 'png').replace('jpeg', 'jpg');
   a.href = `data:${r.mimeType};base64,${r.base64}`;
   a.download = r.name.replace(/\.[^.]+$/, '') + '_procesada.' + ext;
   a.click();
@@ -837,22 +910,36 @@ function downloadOne(i) {
 async function downloadAll() {
   const valid = results.filter(Boolean);
   if (!valid.length) return;
+
   showToast('Preparando ZIP...');
   const zip = new JSZip();
   const folder = zip.folder('imagenes_procesadas');
+
   valid.forEach(r => {
-    const ext = r.mimeType.split('/')[1] || 'jpg';
+    const ext = (r.mimeType.split('/')[1] || 'png').replace('jpeg', 'jpg');
     const binary = atob(r.base64);
     const arr = new Uint8Array(binary.length);
-    for (let i = 0; i < binary.length; i++) arr[i] = binary.charCodeAt(i);
+    for (let i = 0; i < binary.length; i++) {
+      arr[i] = binary.charCodeAt(i);
+    }
     folder.file(r.name.replace(/\.[^.]+$/, '') + '_procesada.' + ext, arr);
   });
+
   const blob = await zip.generateAsync({ type: 'blob' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
   a.download = 'imagenes_procesadas.zip';
   a.click();
   showToast(`ZIP descargado con ${valid.length} imágenes`, 'success');
+}
+
+function escapeHtml(str) {
+  return String(str)
+    .replaceAll('&', '&amp;')
+    .replaceAll('<', '&lt;')
+    .replaceAll('>', '&gt;')
+    .replaceAll('"', '&quot;')
+    .replaceAll("'", '&#039;');
 }
 </script>
 </body>
