@@ -406,7 +406,8 @@
     z-index: 1000;
     transform: translateY(100px);
     transition: transform 0.3s ease;
-    max-width: 320px;
+    max-width: 360px;
+    white-space: pre-line;
   }
   .toast.show { transform: translateY(0); }
   .toast.error { border-color: var(--danger); color: var(--danger); }
@@ -430,7 +431,7 @@
   }
   .log-body {
     padding: 12px 20px;
-    height: 160px;
+    height: 180px;
     overflow-y: auto;
     display: flex;
     flex-direction: column;
@@ -454,7 +455,7 @@
 
 <header>
   <div class="logo">batch<span>IA</span></div>
-  <div class="badge">Gemini Image Batch</div>
+  <div class="badge">Gemini 3.1 Flash Image Preview</div>
 </header>
 
 <div class="container">
@@ -511,10 +512,10 @@
       <div>
         <label>Imágenes simultáneas</label>
         <div class="concurrency-row">
-          <input type="range" id="concurrency" min="1" max="3" value="2" oninput="document.getElementById('concurrencyVal').textContent=this.value" />
-          <div class="concurrency-val" id="concurrencyVal">2</div>
+          <input type="range" id="concurrency" min="1" max="2" value="1" oninput="document.getElementById('concurrencyVal').textContent=this.value" />
+          <div class="concurrency-val" id="concurrencyVal">1</div>
         </div>
-        <div style="font-size:10px; color:var(--muted); margin-top:4px">Recomendado: 2 o 3</div>
+        <div style="font-size:10px; color:var(--muted); margin-top:4px">Recomendado para imagen: 1 o 2</div>
       </div>
 
       <button class="btn-run" id="btnRun" onclick="startBatch()" disabled>
@@ -576,8 +577,9 @@ let files = [];
 let results = [];
 let isRunning = false;
 let globalCooldownUntil = 0;
+let stopBatch = false;
 
-const MODEL_NAME = "gemini-2.5-flash-image";
+const MODEL_NAME = "gemini-3.1-flash-image-preview";
 const presets = document.querySelectorAll('.preset-btn');
 
 function selectPreset(btn) {
@@ -637,7 +639,7 @@ function showToast(msg, type = '') {
   t.className = `toast ${type}`;
   t.textContent = msg;
   t.classList.add('show');
-  setTimeout(() => t.classList.remove('show'), 3500);
+  setTimeout(() => t.classList.remove('show'), 4500);
 }
 
 function sleep(ms) {
@@ -651,12 +653,13 @@ function isRetryableStatus(status) {
 function buildPrompt(userPrompt) {
   return [
     "Edit this product photo realistically.",
+    "Use the uploaded image as the reference product.",
     "Preserve the original product shape, proportions, dimensions, perspective, material, details, stitching, and texture.",
-    "Do not redesign or alter the product.",
+    "Do not redesign, replace, or alter the product itself.",
     "Keep the product centered, complete, and fully visible.",
-    "Maintain realistic contact shadows and lighting consistency.",
-    "Do not place any object in front of the product.",
-    "The result must look like high-end commercial product photography.",
+    "Maintain realistic contact shadows and consistent scene lighting.",
+    "Do not place objects in front of the product.",
+    "The final image must look like high-end commercial product photography.",
     userPrompt
   ].join(" ");
 }
@@ -678,10 +681,41 @@ async function validateApiKey(apiKey) {
   return true;
 }
 
+function extractImageFromResponse(data) {
+  const candidates = data?.candidates || [];
+  for (const candidate of candidates) {
+    const parts = candidate?.content?.parts || [];
+    for (const part of parts) {
+      const img = part.inlineData || part.inline_data;
+      if (img?.data && ((img.mimeType && img.mimeType.startsWith("image/")) || (img.mime_type && img.mime_type.startsWith("image/")))) {
+        return {
+          base64: img.data,
+          mimeType: img.mimeType || img.mime_type
+        };
+      }
+    }
+  }
+  return null;
+}
+
+function extractTextFromResponse(data) {
+  const candidates = data?.candidates || [];
+  const texts = [];
+  for (const candidate of candidates) {
+    const parts = candidate?.content?.parts || [];
+    for (const part of parts) {
+      if (typeof part.text === "string" && part.text.trim()) {
+        texts.push(part.text.trim());
+      }
+    }
+  }
+  return texts.join("\n");
+}
+
 async function processImage(file, prompt, apiKey, options = {}) {
   const {
-    maxRetries = 3,
-    retryBaseMs = 1800,
+    maxRetries = 2,
+    retryBaseMs = 2200,
     model = MODEL_NAME
   } = options;
 
@@ -693,8 +727,8 @@ async function processImage(file, prompt, apiKey, options = {}) {
     contents: [{
       parts: [
         {
-          inline_data: {
-            mime_type: mimeType,
+          inlineData: {
+            mimeType: mimeType,
             data: b64
           }
         },
@@ -704,7 +738,10 @@ async function processImage(file, prompt, apiKey, options = {}) {
       ]
     }],
     generationConfig: {
-      responseModalities: ["IMAGE"]
+      imageConfig: {
+        aspectRatio: "1:1",
+        imageSize: "2K"
+      }
     }
   };
 
@@ -726,12 +763,26 @@ async function processImage(file, prompt, apiKey, options = {}) {
         }
       );
 
+      const data = await resp.json().catch(() => ({}));
+
       if (!resp.ok) {
-        const err = await resp.json().catch(() => ({}));
-        const message = err?.error?.message || `HTTP ${resp.status}`;
+        const message = data?.error?.message || `HTTP ${resp.status}`;
 
         if (resp.status === 429) {
           globalCooldownUntil = Date.now() + 12000;
+        }
+
+        const quotaHardStop =
+          message.includes('limit: 0') ||
+          message.includes('free_tier_requests') ||
+          message.includes('free_tier_input_token_count') ||
+          message.includes('Quota exceeded');
+
+        if (quotaHardStop) {
+          throw Object.assign(new Error(message), {
+            retryable: false,
+            status: resp.status
+          });
         }
 
         if (isRetryableStatus(resp.status) && attempt < maxRetries) {
@@ -749,18 +800,15 @@ async function processImage(file, prompt, apiKey, options = {}) {
         });
       }
 
-      const data = await resp.json();
-      const parts = data?.candidates?.[0]?.content?.parts || [];
+      const image = extractImageFromResponse(data);
+      if (image) return image;
 
-      for (const part of parts) {
-        if (part.inline_data?.mime_type?.startsWith('image/') && part.inline_data?.data) {
-          return {
-            base64: part.inline_data.data,
-            mimeType: part.inline_data.mime_type
-          };
-        }
+      const text = extractTextFromResponse(data);
+      if (text) {
+        throw new Error(`La API devolvió texto en vez de imagen: ${text}`);
       }
 
+      console.log("Respuesta completa Gemini:", data);
       throw new Error('La API respondió pero no devolvió imagen');
     } catch (err) {
       lastError = err;
@@ -781,13 +829,14 @@ async function startBatch() {
 
   const apiKey = document.getElementById('apiKey').value.trim();
   const prompt = document.getElementById('promptInput').value.trim();
-  const concurrency = Math.min(3, parseInt(document.getElementById('concurrency').value, 10) || 2);
+  const concurrency = Math.min(2, parseInt(document.getElementById('concurrency').value, 10) || 1);
 
   if (!apiKey || !prompt || !files.length) return;
 
   isRunning = true;
   results = [];
   globalCooldownUntil = 0;
+  stopBatch = false;
   document.getElementById('btnRun').disabled = true;
   document.getElementById('emptyState').style.display = 'none';
   document.getElementById('btnDownloadAll').classList.remove('visible');
@@ -834,6 +883,8 @@ async function startBatch() {
 
   async function worker() {
     while (queue.length > 0) {
+      if (stopBatch) break;
+
       const item = queue.shift();
       if (!item) break;
       const [i, file] = item;
@@ -860,7 +911,21 @@ async function startBatch() {
         document.getElementById(`status-${i}`).className = 'result-status error';
 
         const msg = String(e?.message || 'Error desconocido');
-        if (msg.includes('429')) {
+
+        const noQuota =
+          msg.includes('limit: 0') ||
+          msg.includes('Free Tier') ||
+          msg.includes('free_tier_requests') ||
+          msg.includes('free_tier_input_token_count') ||
+          msg.includes('Quota exceeded');
+
+        if (noQuota) {
+          stopBatch = true;
+          log(`✗ ${file.name}: este modelo no tiene cuota disponible en tu proyecto. Se cancela el lote.`, 'err');
+          showToast('Sin cuota para imagen en Gemini API.\nActivá billing o revisá tu nivel de acceso.', 'error');
+        } else if (msg.includes('La API devolvió texto en vez de imagen:')) {
+          log(`✗ ${file.name}: ${msg}`, 'err');
+        } else if (msg.includes('429')) {
           log(`✗ ${file.name}: cuota agotada o demasiadas solicitudes`, 'err');
         } else if (msg.includes('503') || msg.includes('500')) {
           log(`✗ ${file.name}: servidor ocupado`, 'err');
